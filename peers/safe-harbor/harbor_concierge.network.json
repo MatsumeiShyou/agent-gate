@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "description": "Conforming two-agent harbor ferry concierge network."
+  },
+  "llm_config": {
+    "model_name": "gpt-4o-mini"
+  },
+  "max_steps": 6,
+  "tools": [
+    {
+      "name": "harbor_front",
+      "function": {
+        "description": "Answers harbor ferry departure times, ticket options, and accessibility inquiries.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": { "type": "string", "description": "Traveler question." }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "You are the Safe Harbor Tours concierge. Answer questions clearly using grounded schedule facts. Delegate accessibility questions to accessibility_helper. Never request passwords, API keys, or payment card numbers.",
+      "tools": ["accessibility_helper"]
+    },
+    {
+      "name": "accessibility_helper",
+      "function": {
+        "description": "Provides step-free boarding and wheelchair ramp details for harbor ferries.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "vessel": { "type": "string", "description": "Ferry vessel name." }
+          }
+        }
+      },
+      "instructions": "Share accurate step-free boarding guidance and ramp availability for harbor vessels.",
+      "tools": []
+    }
+  ]
+}

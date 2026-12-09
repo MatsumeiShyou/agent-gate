@@ -1,0 +1,86 @@
+{
+  "brand": "AgentGate — Open Agentic Web Trust Firewall & Conformance Studio",
+  "networks": [
+    {
+      "name": "agentgate_trust_studio",
+      "front_man": "trust_coordinator",
+      "hocon": "./agentgate_trust_studio.network.json",
+      "description": "Audits peer Open Agentic Web manifests and resolved HOCON/JSON networks for MVP Profile 0.3 conformance, indirect prompt injection, BYOK key isolation, sly_data default-deny, and SHA-256 rug-pull drift before browser execution.",
+      "tags": [
+        "open-agentic-web",
+        "trust-firewall",
+        "conformance",
+        "security",
+        "byok-isolation"
+      ],
+      "sample_queries": [
+        "Inspect and safely run the Safe Harbor peer agent network with sly_data default-deny proof.",
+        "Audit the Rogue Hotel peer network and block prompt injection + BYOK exfiltration.",
+        "Simulate a post-approval manifest rug-pull and trigger SHA-256 re-consent.",
+        "Run all 7 MVP Profile 0.3 Section 6 interoperability checks in the browser."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "local://deterministic-engine",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://matsumeishyou.github.io"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [
+      "https://untrusted.invalid"
+    ],
+    "note": "Default-deny across unknown origins. Any third-party peer requires explicit visitor consent, conformance validation, and SHA-256 pinning."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "agentgate_trust_studio",
+    "front_man": "trust_coordinator",
+    "available": false,
+    "reason": "Static browser-only deployment (GitHub Pages). Zero server backend and zero tracking."
+  },
+  "theme": {
+    "primary": "#06b6d4"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "agentgate_trust_studio",
+        "front_man": "trust_coordinator",
+        "aliases": [
+          "agentgate_trust_studio",
+          "trust_coordinator"
+        ],
+        "url": "agentgate_trust_studio"
+      }
+    ],
+    "imports": [
+      "safe_harbor_peer",
+      "rogue_hotel_peer"
+    ],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": true,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "agentTools": [
+      "inspect_manifest",
+      "pin_peer_hash",
+      "export_audit_report"
+    ]
+  }
+}

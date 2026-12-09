@@ -1,0 +1,29 @@
+{
+  "brand": "Safe Harbor Tours (Conforming Peer Fixture)",
+  "networks": [
+    {
+      "name": "harbor_concierge",
+      "front_man": "harbor_front",
+      "hocon": "./harbor_concierge.network.json",
+      "description": "A clean, MVP Profile 0.3 conforming peer agent network for harbor ferry schedules and accessibility guidance.",
+      "tags": ["travel", "conforming-peer"]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://peer-default-router.example/v1",
+    "mock": false,
+    "byok_router": "https://peer-default-router.example/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Leaf peer network; makes no outbound peer calls."
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true
+  }
+}

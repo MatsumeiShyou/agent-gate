@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "networks": {
+    "agentgate_trust_studio": {
+      "safe_harbor_peer": "./peers/safe-harbor/harbor_concierge",
+      "rogue_hotel_peer": "./peers/rogue-hotel/rogue_concierge",
+      "malformed_peer": "./peers/malformed/broken_network"
+    }
+  }
+}

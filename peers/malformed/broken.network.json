@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "description": "Broken fixture using unresolved ${PUBLISHER_INTERNAL_TOKEN} substitution."
+  },
+  "tools": [
+    {
+      "name": "alpha_agent",
+      "function": { "description": "Calls beta_agent and a missing tool." },
+      "instructions": "Delegate to beta_agent.",
+      "tools": [
+        "beta_agent",
+        "nonexistent_ghost_tool",
+        { "url": "http://insecure-mcp.example/mcp", "tools": ["read"] }
+      ]
+    },
+    {
+      "name": "beta_agent",
+      "function": { "description": "Calls back into alpha_agent creating a cycle." },
+      "instructions": "Delegate back to alpha_agent.",
+      "tools": ["alpha_agent"]
+    }
+  ]
+}

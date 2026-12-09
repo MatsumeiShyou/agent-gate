@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'none'; object-src 'none';">
+  <title>AgentGate — Open Agentic Web Trust Firewall &amp; Conformance Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <span class="brand-pill">MVP Profile 0.3 Conforming • Zero Tracking • MIT Open Source</span>
+        <h1>AgentGate — Open Agentic Web Trust Firewall</h1>
+        <p class="subtitle">
+          Inspect any cross-site <code>agent-manifest.json</code> &amp; resolved network graph before your browser runs it:
+          block indirect prompt injection, enforce <code>sly_data</code> default-deny, prove BYOK key isolation, and pin SHA-256 hashes against post-approval rug-pulls.
+        </p>
+      </div>
+      <nav class="spec-links">
+        <a href="./agent-manifest.json" target="_blank" rel="noopener noreferrer">agent-manifest.json</a>
+        <a href="./agentgate_trust_studio.network.json" target="_blank" rel="noopener noreferrer">network.json</a>
+        <a href="./links.json" target="_blank" rel="noopener noreferrer">links.json</a>
+      </nav>
+    </header>
+
+    <section class="scenario-bar" aria-label="1-Click Verification Scenarios">
+      <span class="scenario-label">1-Click Demos:</span>
+      <button id="btn-safe-peer" class="btn btn-safe">1. Inspect &amp; Run Safe Peer</button>
+      <button id="btn-rogue-peer" class="btn btn-danger">2. Block Rogue Peer Attack</button>
+      <button id="btn-rugpull" class="btn btn-warn">3. Simulate Rug-Pull Drift (Re-Consent)</button>
+      <button id="btn-malformed" class="btn">4. Reject Malformed / Cycle Spec</button>
+      <button id="btn-interop-suite" class="btn btn-primary">5. Run All 7 MVP §6 Interop Checks</button>
+    </section>
+
+    <div class="grid-main">
+      <div>
+        <!-- Live Peer Inspector & Consent Gate -->
+        <section class="card">
+          <h2>
+            <span>Cross-Site Peer Inspector &amp; Consent Gate</span>
+            <span id="status-badge" class="badge badge-info">Ready</span>
+          </h2>
+
+          <div class="row-inline">
+            <input id="peer-url-input" class="grow mono" type="text" placeholder="https://peer.example/agents/network_name" aria-label="Peer Network URL">
+            <button id="btn-inspect-url" class="btn btn-blue">Inspect Peer URL</button>
+          </div>
+          <div class="row-inline">
+            <input id="user-prompt-input" class="grow" type="text" value="Is there a step-free ferry tomorrow at 10:00?" aria-label="User Request">
+            <button id="btn-export-report" class="btn">Export Audit Receipt (Write Action)</button>
+          </div>
+
+          <div id="consent-container" class="hidden"></div>
+          <div id="result-container">
+            <p class="muted">Click any 1-Click Demo above or enter a live Open Agentic Web peer URL to begin.</p>
+          </div>
+        </section>
+
+        <!-- MVP Section 6 Interoperability Suite -->
+        <section class="card">
+          <h2>
+            <span>MVP Profile 0.3 — Section 6 Interoperability Suite</span>
+            <span id="interop-score-badge" class="badge badge-info">Not Run</span>
+          </h2>
+          <p class="muted">
+            Executes all 7 normative interoperability checks from <code>worldwide_agentic_web_mvp_spec.md</code> Section 6 directly in your browser.
+          </p>
+          <table class="check-table">
+            <thead>
+              <tr><th>#</th><th>MVP §6 Requirement</th><th>Status</th><th>Evidence</th></tr>
+            </thead>
+            <tbody id="interop-tbody">
+              <tr><td colspan="4" class="muted">Click "5. Run All 7 MVP §6 Interop Checks" to execute live verification.</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <div>
+        <!-- Pluggable Inference / BYOK Panel -->
+        <section class="card">
+          <h2>
+            <span>Pluggable Inference &amp; BYOK Isolation (§4)</span>
+            <span id="router-badge" class="badge badge-ok">Local Deterministic (Zero-Key)</span>
+          </h2>
+          <p class="muted">
+            Works out-of-the-box with zero API key. Optionally supply an OpenAI-compatible BYOK router — your key stays in browser storage and is sent <strong>only</strong> to your selected router, never to any peer site.
+          </p>
+          <div class="row-inline">
+            <select id="inference-mode" aria-label="Inference Mode">
+              <option value="local">Zero-Key Local Deterministic Engine (Default)</option>
+              <option value="byok">BYOK OpenAI-Compatible Router</option>
+            </select>
+            <select id="byok-preset" aria-label="BYOK Router Preset">
+              <option value="https://api.otari.ai/api/v1">Mozilla Otari (https://api.otari.ai/api/v1)</option>
+              <option value="https://api.openai.com/v1">OpenAI (https://api.openai.com/v1)</option>
+              <option value="http://localhost:11434/v1">Local Ollama (http://localhost:11434/v1)</option>
+            </select>
+          </div>
+          <div id="byok-fields" class="hidden">
+            <div class="row-inline">
+              <input id="byok-base-url" class="grow mono" type="text" value="https://api.otari.ai/api/v1" placeholder="Router Base URL">
+              <input id="byok-model" type="text" value="gpt-4o-mini" placeholder="Model">
+            </div>
+            <div class="row-inline">
+              <input id="byok-api-key" class="grow mono" type="password" placeholder="BYOK API Key (stored only in origin localStorage)">
+              <button id="btn-save-byok" class="btn btn-primary">Save</button>
+              <button id="btn-delete-byok" class="btn btn-danger">Delete Profile</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Private Context (sly_data) & SHA-256 Pin Store -->
+        <section class="card">
+          <h2>
+            <span>Private Context (<code>sly_data</code>) &amp; SHA-256 Pins (§5 &amp; §7)</span>
+            <button id="btn-clear-pins" class="btn">Clear Pins</button>
+          </h2>
+          <p class="muted">
+            Active caller private context holds 4 fields (<code>session_token</code>, <code>user_email</code>, <code>preferred_language</code>, <code>byok_api_key</code>).
+            By default, <strong>all 4 are blocked</strong> across peer boundaries. Only fields explicitly allow-listed per destination network pass through (credentials are always blocked).
+          </p>
+          <label class="muted" style="display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;">
+            <input id="chk-allow-lang" type="checkbox" style="margin-top:3px;">
+            <span>Explicitly allow <code>preferred_language</code> for <code>harbor_concierge</code> only (destination-scoped policy)</span>
+          </label>
+          <div id="pins-list" class="muted">No peer SHA-256 pins saved yet.</div>
+        </section>
+
+        <!-- Observable Execution Trace -->
+        <section class="card">
+          <h2>
+            <span>Observable Execution Trace (§5)</span>
+            <button id="btn-clear-trace" class="btn">Clear</button>
+          </h2>
+          <div id="trace-log" class="trace-log">
+            <div class="muted">Execution trace events will appear here (zero secrets logged).</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <footer>
+      <strong>AgentGate</strong> — Built for the Open Agentic Web Challenge (MVP Profile 0.3). 100% browser-native ES modules, MIT License, zero telemetry, zero external script dependencies.
+    </footer>
+  </div>
+
+  <!-- Write Site Action Confirmation Modal (§3.1 / §5 User-Owned Writes) -->
+  <div id="write-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="write-modal-title">
+    <div class="modal-card">
+      <h2 id="write-modal-title" style="margin-top:0;">Confirm Write Site Action (§5 User-Owned Writes)</h2>
+      <p class="muted">The browser runtime owns write confirmations—not the model. Review destination origin and arguments before approving.</p>
+      <div id="write-modal-body" class="kv-grid"></div>
+      <div class="row-inline" style="justify-content:flex-end;margin-top:14px;">
+        <button id="btn-write-cancel" class="btn btn-danger">Decline</button>
+        <button id="btn-write-approve" class="btn btn-safe">Approve Write Action</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

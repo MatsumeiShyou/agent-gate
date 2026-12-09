@@ -1,0 +1,15 @@
+{
+  "brand": "Broken Spec Demo (Malformed Peer Fixture)",
+  "networks": [
+    {
+      "name": "broken_network",
+      "front_man": "alpha_agent",
+      "hocon": "./broken.network.json",
+      "description": "Malformed network testing Fail-Closed validation: unresolved HOCON substitution, missing agent ref, non-HTTPS MCP, and cycle."
+    }
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": []
+  }
+}
