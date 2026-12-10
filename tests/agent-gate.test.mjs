@@ -297,3 +297,51 @@ test('[MVP §3.1/§5/§6] 予算超過・クロスサイト循環・拒否オリ
   assert.equal(timedOut.status, 'unknown');
   assert.equal(execCount, 1);
 });
+
+test('[MVP §5 セキュリティ強化] マニフェスト/ネットワーク取得時の別オリジンリダイレクトと非HTTPS hocon を Fail-Closed で遮断すること', async () => {
+  const manifest = readJson('agent-manifest.json');
+  manifest.allowed_peers = ['https://safe-harbor.example'];
+  const network = readJson('agentgate_trust_studio.network.json');
+
+  // 1. マニフェスト取得が別オリジンへリダイレクトされた場合
+  const redirectRt = new AgentGateRuntime({
+    callerOrigin: 'https://matsumeishyou.github.io',
+    manifest,
+    networkDef: network,
+    fetcher: async () => ({
+      ok: true,
+      status: 200,
+      url: 'https://evil-redirect.invalid/agent-manifest.json',
+      json: async () => readJson('peers/safe-harbor/agent-manifest.json'),
+    }),
+  });
+  const redirRes = await redirectRt.loadAndRunPeer({
+    peerNetworkUrl: 'https://safe-harbor.example/harbor_concierge',
+    userPrompt: 'Redirect test',
+    requestConsent: async () => ({ approved: true }),
+  });
+  assert.equal(redirRes.ok, false);
+  assert.equal(redirRes.stage, 'cross_origin_redirect');
+
+  // 2. マニフェスト内の hocon が非HTTPSの外部URLを指す場合
+  const badHoconManifest = readJson('peers/safe-harbor/agent-manifest.json');
+  badHoconManifest.networks[0].hocon = 'http://insecure-host.example/harbor.network.json';
+  const insecureRt = new AgentGateRuntime({
+    callerOrigin: 'https://matsumeishyou.github.io',
+    manifest,
+    networkDef: network,
+    fetcher: async () => ({
+      ok: true,
+      status: 200,
+      url: 'https://safe-harbor.example/agent-manifest.json',
+      json: async () => badHoconManifest,
+    }),
+  });
+  const insecureRes = await insecureRt.loadAndRunPeer({
+    peerNetworkUrl: 'https://safe-harbor.example/harbor_concierge',
+    userPrompt: 'Insecure hocon test',
+    requestConsent: async () => ({ approved: true }),
+  });
+  assert.equal(insecureRes.ok, false);
+  assert.equal(insecureRes.stage, 'url');
+});

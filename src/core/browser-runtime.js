@@ -233,6 +233,18 @@ export class AgentGateRuntime {
     if (!manifestRes.ok) {
       return { ok: false, stage: 'fetch_manifest', error: `Failed to fetch peer manifest (${manifestRes.status}): ${parsed.manifestUrl}` };
     }
+    // §5 Explicit destinations: マニフェスト取得時の別オリジンへのリダイレクトを検知し Fail-Closed
+    if (manifestRes.url) {
+      const redirectedOrigin = new URL(manifestRes.url).origin;
+      if (redirectedOrigin !== parsed.origin) {
+        this.#log('CROSS_ORIGIN_REDIRECT_BLOCKED', { expectedOrigin: parsed.origin, redirectedOrigin, url: manifestRes.url });
+        return {
+          ok: false,
+          stage: 'cross_origin_redirect',
+          error: `Cross-origin redirect blocked during manifest fetch (${parsed.origin} -> ${redirectedOrigin}). Separate origin consent required (MVP §5).`,
+        };
+      }
+    }
     const peerManifest = await manifestRes.json();
 
     // 5. マニフェスト検証（要求ネットワーク名との厳密一致 §3.2 #5）
@@ -247,12 +259,27 @@ export class AgentGateRuntime {
       };
     }
 
-    // 6. 解決済みネットワーク定義の取得 (§3.2 #6)
+    // 6. 解決済みネットワーク定義の取得 (§3.2 #6 / §5: 別オリジン・非HTTPSの hocon 参照も検証)
     const hoconUrl = new URL(manifestReport.matchedNetwork.hocon, parsed.siteBase).toString();
+    const hoconParsed = new URL(hoconUrl);
+    if (hoconParsed.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]', '::1'].includes(hoconParsed.hostname.toLowerCase())) {
+      this.#log('INSECURE_HOCON_URL_BLOCKED', { hoconUrl });
+      return { ok: false, stage: 'url', error: `Resolved hocon URL MUST use HTTPS (MVP §3.2): ${hoconUrl}` };
+    }
+    if (hoconParsed.origin !== parsed.origin && hoconParsed.origin !== this.callerOrigin) {
+      const hoconPolicy = evaluateOriginPolicy(hoconParsed.origin, {
+        allowedPeers: this.manifest?.allowed_peers,
+        peerPolicy: this.manifest?.peer_policy,
+      });
+      if (!hoconPolicy.allowed && !params.allowPolicyOverride) {
+        this.#log('ORIGIN_DENIED', { origin: hoconParsed.origin, reason: hoconPolicy.reason, target: 'hocon' });
+        return { ok: false, stage: 'origin_policy', error: `Cross-origin hocon blocked: ${hoconPolicy.reason}` };
+      }
+    }
     remoteCallCounter.count += 1;
     this.#log('PEER_NETWORK_FETCH', {
       url: hoconUrl,
-      origin: new URL(hoconUrl).origin,
+      origin: hoconParsed.origin,
       credentialsSent: 'none',
       byokHeaderSent: false,
     });
@@ -263,6 +290,17 @@ export class AgentGateRuntime {
     });
     if (!netRes.ok) {
       return { ok: false, stage: 'fetch_network', error: `Failed to fetch network definition (${netRes.status}): ${hoconUrl}` };
+    }
+    if (netRes.url) {
+      const netRedirectOrigin = new URL(netRes.url).origin;
+      if (netRedirectOrigin !== hoconParsed.origin) {
+        this.#log('CROSS_ORIGIN_REDIRECT_BLOCKED', { expectedOrigin: hoconParsed.origin, redirectedOrigin: netRedirectOrigin, url: netRes.url });
+        return {
+          ok: false,
+          stage: 'cross_origin_redirect',
+          error: `Cross-origin redirect blocked during network fetch (${hoconParsed.origin} -> ${netRedirectOrigin}). Separate origin consent required (MVP §5).`,
+        };
+      }
     }
     const peerNetworkDef = await netRes.json();
 

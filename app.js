@@ -396,7 +396,13 @@ function confirmWriteModal(proposal) {
 
 function loadByokProfile() {
   try {
-    const raw = window.localStorage.getItem(BYOK_STORAGE_KEY);
+    // 共有ブラウザ残留を防ぐため sessionStorage を標準とし、旧 localStorage があれば自動移行・削除
+    const legacy = window.localStorage.getItem(BYOK_STORAGE_KEY);
+    if (legacy) {
+      window.sessionStorage.setItem(BYOK_STORAGE_KEY, legacy);
+      window.localStorage.removeItem(BYOK_STORAGE_KEY);
+    }
+    const raw = window.sessionStorage.getItem(BYOK_STORAGE_KEY);
     if (!raw) return;
     const saved = JSON.parse(raw);
     if (saved.baseUrl) el('byok-base-url').value = saved.baseUrl;
@@ -500,12 +506,14 @@ async function init() {
       model: el('byok-model').value.trim() || 'gpt-4o-mini',
       apiKey: el('byok-api-key').value.trim(),
     };
-    window.localStorage.setItem(BYOK_STORAGE_KEY, JSON.stringify(profile));
+    window.sessionStorage.setItem(BYOK_STORAGE_KEY, JSON.stringify(profile));
+    window.localStorage.removeItem(BYOK_STORAGE_KEY);
     runtime.setByokProfile(profile);
     el('router-badge').textContent = `BYOK: ${profile.model}`;
     el('router-badge').className = 'badge badge-info';
   };
   el('btn-delete-byok').onclick = () => {
+    window.sessionStorage.removeItem(BYOK_STORAGE_KEY);
     window.localStorage.removeItem(BYOK_STORAGE_KEY);
     el('byok-api-key').value = '';
     el('inference-mode').value = 'local';

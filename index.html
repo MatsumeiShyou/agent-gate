@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'none'; object-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none';">
+  <meta name="referrer" content="no-referrer">
   <title>AgentGate — Open Agentic Web Trust Firewall &amp; Conformance Studio</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -105,7 +106,7 @@
               <input id="byok-model" type="text" value="gpt-4o-mini" placeholder="Model">
             </div>
             <div class="row-inline">
-              <input id="byok-api-key" class="grow mono" type="password" placeholder="BYOK API Key (stored only in origin localStorage)">
+              <input id="byok-api-key" class="grow mono" type="password" autocomplete="off" spellcheck="false" placeholder="BYOK API Key (tab sessionStorage only; wiped on tab close)">
               <button id="btn-save-byok" class="btn btn-primary">Save</button>
               <button id="btn-delete-byok" class="btn btn-danger">Delete Profile</button>
             </div>
